@@ -1,0 +1,16 @@
+ Python specific
+__pycache__/
+*.pyc
+venv/
+env/
+.venv/
+instance/
+
+# Temporary or generated files
+*.csv
+*.xlsx
+*.log
+
+# Editor/OS specific
+.vscode/
+.DS_Store

@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BoxMaster ERP - Corrugated Box Manufacturing Management</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>BoxMaster ERP</h2>
+                <p>Corrugated Solutions Management</p>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#" class="nav-link active" data-section="dashboard">📊 Dashboard</a></li>
+                <li><a href="#" class="nav-link" data-section="products">📦 Products</a></li>
+                <li><a href="#" class="nav-link" data-section="inventory">🏪 Inventory</a></li>
+                <li><a href="#" class="nav-link" data-section="purchases">🛒 Purchases</a></li>
+                <li><a href="#" class="nav-link" data-section="sales">💰 Sales</a></li>
+                <li><a href="#" class="nav-link" data-section="reports">📈 Reports</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="system-info">
+                    <small>System Status: <span class="status-badge success">Online</span></small>
+                    <small>Last Sync: <span id="lastSync">Just now</span></small>
+                </div>
+                <div class="sidebar-actions">
+                    <button class="btn btn--sm btn--outline" id="backupData">💾 Backup</button>
+                    <button class="btn btn--sm btn--outline" id="restoreData">📁 Restore</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="content-section active">
+                <div class="section-header">
+                    <div>
+                        <h1>Dashboard Overview</h1>
+                        <p>Real-time insights into your corrugated box manufacturing operations</p>
+                    </div>
+                    <div class="section-actions">
+                        <button class="btn btn--secondary" id="refreshDashboard">🔄 Refresh</button>
+                        <button class="btn btn--primary" id="quickOrder">⚡ Quick Order</button>
+                    </div>
+                </div>
+                
+                <div class="dashboard-cards">
+                    <div class="card metric-card primary">
+                        <div class="card__body">
+                            <h3>Total Inventory Value</h3>
+                            <p class="metric-value" id="dashboardTotalValue">₹0</p>
+                            <small class="metric-change positive" id="inventoryChange"></small>
+                        </div>
+                    </div>
+                    <div class="card metric-card warning">
+                        <div class="card__body">
+                            <h3>Low Stock Alerts</h3>
+                            <p class="metric-value" id="dashboardLowStock">0</p>
+                            <small class="metric-change" id="lowStockChange">Items requiring reorder</small>
+                        </div>
+                    </div>
+                    <div class="card metric-card success">
+                        <div class="card__body">
+                            <h3>Monthly Revenue</h3>
+                            <p class="metric-value" id="dashboardMonthlyRevenue">₹0</p>
+                            <small class="metric-change positive" id="salesChange"></small>
+                        </div>
+                    </div>
+                    <div class="card metric-card info">
+                        <div class="card__body">
+                            <h3>Total Sales Orders</h3>
+                            <p class="metric-value" id="dashboardTotalSOs">0</p>
+                            <small class="metric-change" id="ordersChange">Active sales orders</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>Sales Performance</h3>
+                            <button class="btn btn--sm btn--outline">View Details</button>
+                        </div>
+                        <div class="card__body">
+                            <div class="chart-container" style="position: relative; height: 300px;">
+                                <canvas id="salesChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>Inventory Status</h3>
+                            <button class="btn btn--sm btn--outline">Manage Stock</button>
+                        </div>
+                        <div class="card__body">
+                            <div class="chart-container" style="position: relative; height: 300px;">
+                                <canvas id="inventoryChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>Critical Stock Alerts</h3>
+                            <span class="status-badge warning" id="alertCount">3 Items</span>
+                        </div>
+                        <div class="card__body">
+                            <div class="alert-list" id="criticalAlerts">
+                                <!-- Populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>Recent Transactions</h3>
+                            <button class="btn btn--sm btn--outline">View All</button>
+                        </div>
+                        <div class="card__body">
+                            <div class="transaction-list" id="recentTransactions">
+                                <!-- Populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products Section -->
+            <section id="products" class="content-section">
+                <div class="section-header">
+                    <div>
+                        <h1>Product Catalog</h1>
+                        <p>Manage your corrugated box product inventory</p>
+                    </div>
+                    <div class="section-actions">
+                        <input type="text" id="productSearch" class="form-control search-input" placeholder="🔍 Search products...">
+                        <select id="productFilter" class="form-control">
+                            <option value="">All Categories</option>
+                            <option value="RSC">RSC Boxes</option>
+                            <option value="HSC">HSC Boxes</option>
+                            <option value="FOL">FOL Boxes</option>
+                            <option value="OSC">OSC Boxes</option>
+                        </select>
+                        <button class="btn btn--primary" id="addProductBtn">+ Add Product</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Product List</h3>
+                        <div class="table-controls">
+                            <small id="productCount">0 products</small>
+                            <button class="btn btn--sm btn--outline" id="exportProducts">📤 Export</button>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <div class="table-container">
+                            <table id="productsTable" class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th class="sortable" data-sort="sku">SKU</th>
+                                        <th class="sortable" data-sort="name">Product Name</th>
+                                        <th>Box Style</th>
+                                        <th>Dimensions (L×W×H)</th>
+                                        <th>Flute</th>
+                                        <th>GSM</th>
+                                        <th>Color</th>
+                                        <th class="text-right">Unit Price</th>
+                                        <th class="text-right">Stock</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Inventory Section -->
+            <section id="inventory" class="content-section">
+                <div class="section-header">
+                    <div>
+                        <h1>Inventory Management</h1>
+                        <p>Track and manage your stock levels across all categories</p>
+                    </div>
+                </div>
+
+                <div class="inventory-summary">
+                    <div class="summary-card">
+                        <h4>Total Items</h4>
+                        <p id="totalItems">0</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Total Value</h4>
+                        <p id="totalValue">₹0</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Low Stock Items</h4>
+                        <p id="lowStockItems">0</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Out of Stock</h4>
+                        <p id="outOfStockItems">0</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                        <div class="card__header">
+                            <div class="header-title-actions">
+                                <div class="header-left">
+                                    <h1>Stock Overview</h1>
+                                    <div class="header-meta">
+                                        <div class="table-controls">
+                                            <small id="inventoryCount">0 items</small>
+                                            <button class="btn btn--sm btn--outline" id="exportInventory">📤 Export</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="header-actions">
+                                    <div class="section-actions">
+                                        <input type="text" id="inventorySearch" class="form-control search-input" placeholder="🔍 Search inventory...">
+                                        <select id="categoryFilter" class="form-control">
+                                            <option value="">All Categories</option>
+                                            <option value="NATURAL">Natural</option>
+                                            <option value="GOLDEN">Golden</option>
+                                        </select>
+
+
+                                        <button class="btn btn--primary" id="addInventoryBtn">+ Add Item</button>
+                                        <button class="btn btn--primary" id="generateReorderBtn">📋 Generate Reorder</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <div class="card__body">
+                        <div class="table-container">
+                            <table id="inventoryTable" class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Product type</th>
+                                        <th>Reel no</th>
+                                        <th class="text-right">Size</th>
+                                        <th class="text-right">BF</th>
+                                        <th class="text-right">GSM</th>
+                                        <th class="text-right">Weight (g)</th>
+                                        <th class="text-right">Stock</th>
+                                        <th>Status</th>
+                                        <th>Total Value</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Purchases Section -->
+            <section id="purchases" class="content-section">
+                <div class="section-header">
+                    <div>
+                        <h1>Purchase Management</h1>
+                        <p>Manage purchase orders and supplier relationships</p>
+                    </div>
+                    <div class="section-actions">
+                        <input type="text" id="purchaseSearch" class="form-control search-input" placeholder="🔍 Search orders...">
+                        <select id="purchaseStatusFilter" class="form-control">
+                            <option value="">All Status</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Partial">Partial</option>
+                            <option value="Received">Received</option>
+                        </select>
+                        <button class="btn btn--secondary" id="manageSuppliers">👥 Suppliers</button>
+                        <button class="btn btn--primary" id="addPurchaseBtn">+ Create PO</button>
+                    </div>
+                </div>
+                
+                <div class="purchase-summary">
+                    <div class="summary-card">
+                        <h4>Total POs</h4>
+                        <p id="totalPOs">0</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Pending Orders</h4>
+                        <p id="pendingPOs">0</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>This Month</h4>
+                        <p id="monthlyPurchases">₹0</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Active Suppliers</h4>
+                        <p id="activeSuppliers">0</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Purchase Orders</h3>
+                        <div class="table-controls">
+                            <small id="purchaseCount">0 orders</small>
+                            <button class="btn btn--sm btn--outline" id="exportPurchases">📤 Export</button>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <div class="table-container">
+                            <table id="purchasesTable" class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>PO Number</th>
+                                        <th>Supplier</th>
+                                        <th>Date</th>
+                                        <th>Delivery Date</th>
+                                        <th class="text-right">Amount</th>
+                                        <th>Status</th>
+                                        <th>Items</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sales Section -->
+            <section id="sales" class="content-section">
+                <div class="section-header">
+                    <div>
+                        <h1>Sales Management</h1>
+                        <p>Track sales orders and customer relationships</p>
+                    </div>
+                    <div class="section-actions">
+                        <input type="text" id="salesSearch" class="form-control search-input" placeholder="🔍 Search orders...">
+                        <select id="salesStatusFilter" class="form-control">
+                            <option value="">All Status</option>
+                            <option value="Processing">Processing</option>
+                            <option value="Shipped">Shipped</option>
+                            <option value="Delivered">Delivered</option>
+                        </select>
+                        <button class="btn btn--secondary" id="manageCustomers">👥 Customers</button>
+                        <!-- Create Invoice Button -->
+                        <button id="createInvoiceBtn" class="btn btn--primary">Create Invoice</button>
+
+                        <button class="btn btn--primary" id="addSalesBtn">+ Create SO</button>
+                    </div>
+                </div>
+                
+                <div class="sales-summary">
+                    <div class="summary-card">
+                        <h4>Total SOs</h4>
+                        <p id="totalSOs">0</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Processing</h4>
+                        <p id="processingSOs">0</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Monthly Revenue</h4>
+                        <p id="monthlyRevenue">₹0</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Active Customers</h4>
+                        <p id="activeCustomers">0</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Sales Orders</h3>
+                        <div class="table-controls">
+                            <small id="salesCount">0 orders</small>
+                            <button class="btn btn--sm btn--outline" id="exportSales">📤 Export</button>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <div class="table-container">
+                            <table id="salesTable" class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>SO Number</th>
+                                        <th>Customer</th>
+                                        <th>Date</th>
+                                        <th>Delivery Date</th>
+                                        <th class="text-right">Subtotal</th>
+                                        <th class="text-right">GST</th>
+                                        <th class="text-right">Total</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+<!-- Invoice Popup Form -->
+<div id="invoicePopup" class="invoice-popup">
+    <button id="closePopupBtn" class="close-popup-btn">×</button>
+    <h2>Create Invoice</h2>
+    <form class="invoice-form">
+        <div class="form-group">
+            <label for="invoiceNumber">Invoice Number</label>
+            <input type="text" id="invoiceNumber" name="invoiceNumber" placeholder="Invoice #1234" required>
+        </div>
+        <div class="form-group">
+            <label for="customerName">Customer Name</label>
+            <input type="text" id="customerName" name="customerName" placeholder="Customer Name" required>
+        </div>
+        <div class="form-group">
+            <label for="date">Invoice Date</label>
+            <input type="date" id="date" name="date" required>
+        </div>
+        <div class="form-group">
+            <label for="amount">Amount</label>
+            <input type="number" id="amount" name="amount" placeholder="$0.00" required>
+        </div>
+        <div class="form-group">
+            <label for="notes">Notes (Optional)</label>
+            <textarea id="notes" name="notes" placeholder="Additional details..."></textarea>
+        </div>
+        <button type="submit">Generate Invoice</button>
+    </form>
+</div>
+
+            <!-- Reports Section -->
+            <section id="reports" class="content-section">
+                <div class="section-header">
+                    <div>
+                        <h1>Business Reports</h1>
+                        <p>Comprehensive analytics and business intelligence</p>
+                    </div>
+                    <div class="section-actions">
+                        <select id="reportPeriod" class="form-control">
+                            <option value="week">This Week</option>
+                            <option value="month" selected>This Month</option>
+                            <option value="quarter">This Quarter</option>
+                            <option value="year">This Year</option>
+                        </select>
+                        <button class="btn btn--secondary" id="scheduleReport">📅 Schedule</button>
+                        <button class="btn btn--primary" id="generateReport">📊 Generate</button>
+                    </div>
+                </div>
+                
+                <div class="reports-grid">
+                    <div class="card report-card">
+                        <div class="card__header">
+                            <h3>📈 Sales Analytics</h3>
+                            <span class="report-badge success">Updated</span>
+                        </div>
+                        <div class="card__body">
+                            <div class="report-metric">
+                                <p class="report-value" id="totalSalesValue">₹0</p>
+                                <small>Total Sales Revenue</small>
+                            </div>
+                            <div class="report-details">
+                                <div class="detail-row">
+                                    <span>Orders Completed:</span>
+                                    <strong id="completedOrders">0</strong>
+                                </div>
+                                <div class="detail-row">
+                                    <span>Average Order Value:</span>
+                                    <strong id="avgOrderValue">₹0</strong>
+                                </div>
+                                <div class="detail-row">
+                                    <span>Top Customer:</span>
+                                    <strong id="topCustomer">-</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card report-card">
+                        <div class="card__header">
+                            <h3>📦 Inventory Analysis</h3>
+                            <span class="report-badge info">Live</span>
+                        </div>
+                        <div class="card__body">
+                            <div class="report-metric">
+                                <p class="report-value" id="inventoryValue">₹0</p>
+                                <small>Total Inventory Value</small>
+                            </div>
+                            <div class="report-details">
+                                <div class="detail-row">
+                                    <span>Total Products:</span>
+                                    <strong id="totalProducts">0</strong>
+                                </div>
+                                <div class="detail-row">
+                                    <span>Stock Turns:</span>
+                                    <strong id="stockTurns">0.0x</strong>
+                                </div>
+                                <div class="detail-row">
+                                    <span>Dead Stock:</span>
+                                    <strong id="deadStock">₹0</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card report-card">
+                        <div class="card__header">
+                            <h3>🛒 Purchase Summary</h3>
+                            <span class="report-badge warning">Pending</span>
+                        </div>
+                        <div class="card__body">
+                            <div class="report-metric">
+                                <p class="report-value" id="totalPurchaseValue">₹0</p>
+                                <small>Total Purchase Value</small>
+                            </div>
+                            <div class="report-details">
+                                <div class="detail-row">
+                                    <span>Purchase Orders:</span>
+                                    <strong id="totalPurchaseOrders">0</strong>
+                                </div>
+                                <div class="detail-row">
+                                    <span>Top Supplier:</span>
+                                    <strong id="topSupplier">-</strong>
+                                </div>
+                                <div class="detail-row">
+                                    <span>Pending Deliveries:</span>
+                                    <strong id="pendingDeliveries">0</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card report-card">
+                        <div class="card__header">
+                            <h3>💹 Profit Analysis</h3>
+                            <span class="report-badge success">Profitable</span>
+                        </div>
+                        <div class="card__body">
+                            <div class="report-metric">
+                                <p class="report-value" id="grossProfit">₹0</p>
+                                <small>Gross Profit</small>
+                            </div>
+                            <div class="report-details">
+                                <div class="detail-row">
+                                    <span>Profit Margin:</span>
+                                    <strong id="profitMargin">0%</strong>
+                                </div>
+                                <div class="detail-row">
+                                    <span>Cost of Goods:</span>
+                                    <strong id="cogs">₹0</strong>
+                                </div>
+                                <div class="detail-row">
+                                    <span>Operating Ratio:</span>
+                                    <strong id="operatingRatio">0%</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="reports-detailed">
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>Top Selling Products</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="chart-container" style="position: relative; height: 400px;">
+                                <canvas id="topProductsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>Monthly Trends</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="chart-container" style="position: relative; height: 400px;">
+                                <canvas id="trendsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Mobile overlay used to dim content when sidebar is open on small screens -->
+    <div id="mobileOverlay" class="mobile-overlay" aria-hidden="true"></div>
+
+    <script>
+        (function(){
+            const btn = document.getElementById('mobileMenuBtn');
+            const body = document.body;
+            const overlay = document.getElementById('mobileOverlay');
+
+            function closeSidebar(){
+                body.classList.remove('sidebar-open');
+            }
+
+            if(btn){
+                btn.addEventListener('click', function(){
+                    body.classList.toggle('sidebar-open');
+                });
+            }
+
+            if(overlay){
+                overlay.addEventListener('click', closeSidebar);
+            }
+
+            document.addEventListener('keydown', function(e){
+                if(e.key === 'Escape' && body.classList.contains('sidebar-open')){
+                    closeSidebar();
+                }
+            });
+
+            // Close sidebar when a nav link is clicked (mobile)
+            document.querySelectorAll('.nav-link').forEach(function(link){
+                link.addEventListener('click', function(){
+                    if(window.innerWidth <= 768){
+                        closeSidebar();
+                    }
+                });
+            });
+        })();
+    </script>
+
+    <script src="app.js"></script>
+
+    <!-- Ensure navigation links switch sections even if other scripts run earlier -->
+    <script>
+        (function(){
+            // Wait until app is available
+            function safeNavHandler(e){
+                e.preventDefault();
+                const link = e.currentTarget;
+                const section = link.dataset.section;
+                // Prefer the app.showSection if available
+                if (window.app && typeof window.app.showSection === 'function') {
+                    window.app.showSection(section);
+                } else {
+                    // Fallback: toggle active classes directly
+                    document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+                    const sec = document.getElementById(section);
+                    if (sec) sec.classList.add('active');
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+                }
+
+                // Close mobile sidebar a beat later so any other handlers run first
+                setTimeout(() => document.body.classList.remove('sidebar-open'), 50);
+            }
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                // Remove any duplicate handlers we added earlier by replacing with a single robust handler
+                link.removeEventListener('click', safeNavHandler);
+                link.addEventListener('click', safeNavHandler);
+            });
+        })();
+    </script>
+</body>
+</html>
